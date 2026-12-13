@@ -165,16 +165,14 @@ class ImageEncoder:
 
         # Step 2: Project each patch to 768 features; [B,49,768]. [TODO-05]
         # The original patch convolution has no bias and uses [out,in] weights.
-        raise NotImplementedError("TODO-05 Step 2")
-
+        patch_tokens=patches@self.patch_weight.T
         # Step 3: Repeat the CLS token for every image; [1,1,768] -> [B,1,768]. (provided)
         cls = np.tile(self.cls, (images.shape[0], 1, 1))
 
         # Step 4: Prepend CLS to the patch sequence; [B,50,768]. [TODO-05]
-        raise NotImplementedError("TODO-05 Step 4")
-
+        tokens=np.concatenate((cls,patch_tokens),axis=1)
         # Step 5: Add the learned position vectors by broadcasting; [B,50,768]. [TODO-05]
-        raise NotImplementedError("TODO-05 Step 5")
+        return tokens+self.position
 
     def __call__(self, images):
         """TODO-06: Return unit-length image vectors; [B,512]."""
