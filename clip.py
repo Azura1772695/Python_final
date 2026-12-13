@@ -42,14 +42,12 @@ class CLIP:
     def contrastive_loss(self, images, texts):
         """TODO-09: Average image-to-text/text-to-image cross-entropy for B pairs."""
         # Step 1: Compute paired-batch cosine similarities; [B,B]. [TODO-09]
-        raise NotImplementedError("TODO-09 Step 1")
-
+        scores=self.similarity(images,texts)
         # Step 2: Exponentiate the learned inverse-temperature parameter. (provided)
         scale = np.exp(self.weights['logit_scale'])
 
         # Step 3: Multiply cosine scores by this scale to obtain logits; [B,B]. [TODO-09]
-        raise NotImplementedError("TODO-09 Step 3")
-
+        logits=scores*scale
         # Step 4: Process both retrieval directions (loop scaffold provided).
         # For either direction, row i's correct candidate is column i.
         losses = []
@@ -59,17 +57,18 @@ class CLIP:
             shifted = direction - row_max
 
             # Step 6: Exponentiate, then sum over candidates in each row; [B]. [TODO-09]
-            raise NotImplementedError("TODO-09 Step 6")
-
+            row_sums=np.exp(shifted).sum(axis=1)
             # Step 7: Use standard-library log(sum) minus the correct-pair logit. [TODO-09]
             # -log(p_correct) = log(sum(exp(shifted))) - shifted[i,i].
-            raise NotImplementedError("TODO-09 Step 7")
-
+            row_losses=[]
+            for i in range(shifted.shape[0]):
+                row_loss=math.log(float(row_sums[i]))-float(shifted[i,i])
+                row_losses.append(row_loss)
             # Step 8: Average row losses for this retrieval direction. [TODO-09]
-            raise NotImplementedError("TODO-09 Step 8")
-
+            losses.append(sum(row_losses)/len(row_losses))
         # Step 9: Average the two directions and return a Python scalar. [TODO-09]
-        raise NotImplementedError("TODO-09 Step 9")
+        return sum(losses)/len(losses)
+
 
     def rank(self, scores):
         """Provided: Rank candidates using Python's stable basic list sorting."""
